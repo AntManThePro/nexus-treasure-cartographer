@@ -2,159 +2,221 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NEXUS · Open Source Treasure Cartographer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NEX•US · Open Source Treasure Cartographer</title>
+<meta name="description" content="Interactive neon vault of hidden gems in open source. Tap a vault, hunt a gem.">
+<meta name="theme-color" content="#0a0a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NEXUS Treasure">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 48 L24 16 L40 48 L32 48 L24 28 L16 48 Z' fill='none' stroke='%2300ff87' stroke-width='2'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%23ff0080'/%3E%3C/svg%3E">
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="apple-mobile-web-app-title" content="NEX•US Treasure">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Cpath d='M10 50 L26 14 L42 50 L33 50 L26 30 L19 50 Z' fill='none' stroke='%2300ff87' stroke-width='3'/%3E%3Cpath d='M44 42 L54 52 M54 42 L44 52' stroke='%23ffcc00' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='40' r='4' fill='%23ff0080'/%3E%3C/svg%3E">
 <style>
-:root {
-  --neon-green: #00ff87;
-  --neon-cyan: #60efff;
-  --neon-pink: #ff0080;
-  --neon-yellow: #ffcc00;
-  --bg: #0a0a0f;
+:root{
+  --green:#00ff87; --cyan:#60efff; --pink:#ff0080; --yellow:#ffcc00;
+  --bg:#0a0a0f; --panel:#10101a; --text:#e8e8f0; --muted:rgba(232,232,240,.62);
+  --line:rgba(96,239,255,.28);
 }
-body {
-  background: var(--bg);
-  color: #e0e0e0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  margin: 0;
-  overflow: hidden;
-  height: 100vh;
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+  overscroll-behavior:none;
 }
-.header-stamp {
-  background: linear-gradient(90deg, rgba(0,255,135,0.1), rgba(96,239,255,0.05));
-  border-bottom: 1px solid rgba(0,255,135,0.3);
-  box-shadow: 0 0 20px rgba(0,255,135,0.2);
+header{
+  display:flex; align-items:center; gap:10px; padding:8px 12px;
+  padding-top:max(8px, env(safe-area-inset-top));
+  background:linear-gradient(90deg, rgba(0,255,135,.12), rgba(96,239,255,.05));
+  border-bottom:1px solid rgba(0,255,135,.35);
+  box-shadow:0 0 20px rgba(0,255,135,.15); z-index:40; flex:none;
 }
-.neon-text {
-  text-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+#sigil{width:36px;height:36px;flex:none;cursor:pointer;background:none;border:none;padding:0}
+.brand{min-width:0;flex:1}
+.brand .name{font-weight:800;letter-spacing:.22em;color:var(--green);font-size:17px;line-height:1.1;
+  text-shadow:0 0 10px rgba(0,255,135,.65)}
+.brand .sub{font-size:11px;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-btn{
+  flex:none;min-height:40px;padding:8px 12px;border-radius:10px;cursor:pointer;
+  background:rgba(0,0,0,.45);color:var(--cyan);border:1px solid var(--line);
+  font:700 12px system-ui;letter-spacing:.08em;
 }
-.glow-border {
-  box-shadow: 0 0 15px rgba(0,255,135,0.4), inset 0 0 10px rgba(0,255,135,0.1);
+.head-btn:active{background:rgba(96,239,255,.18)}
+#export-btn{color:#ff5ca8;border-color:rgba(255,0,128,.55)}
+#search-wrap{position:relative;z-index:35;flex:none;padding:10px 12px 4px}
+#search-row{display:flex;gap:8px;max-width:560px}
+#search{
+  flex:1;min-width:0;min-height:44px;padding:10px 14px;border-radius:12px;
+  background:rgba(0,0,0,.65);border:1px solid rgba(96,239,255,.5);color:var(--text);
+  font-size:16px;outline:none;box-shadow:0 0 14px rgba(0,255,135,.18);
 }
-.category-node {
-  cursor: pointer;
-  transition: all 0.2s;
+#search:focus{border-color:var(--green)}
+#search::placeholder{color:rgba(232,232,240,.42)}
+#clear-search{display:none;flex:none;width:44px;border-radius:12px;cursor:pointer;
+  background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--text);font-size:17px}
+#clear-search.show{display:block}
+#results{
+  display:none;position:absolute;left:12px;right:12px;top:calc(100% + 2px);max-width:560px;
+  max-height:52dvh;overflow-y:auto;border-radius:14px;padding:6px;
+  background:rgba(13,13,22,.97);border:1px solid var(--line);
+  box-shadow:0 14px 40px rgba(0,0,0,.65);
 }
-.category-node:hover {
-  filter: brightness(1.3);
-  transform: scale(1.05);
+#results.show{display:block}
+.result{
+  display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;cursor:pointer;
+  padding:11px 10px;border:none;border-radius:10px;background:none;color:var(--text);font:inherit;
 }
-.gem-item {
-  border-left: 3px solid var(--neon-green);
-  transition: all 0.15s;
+.result:active,.result:hover{background:rgba(0,255,135,.1)}
+.result .g{font-weight:650}
+.result .c{flex:none;font-size:11px;color:var(--yellow);padding-top:3px;text-align:right}
+.result-none{padding:12px 10px;color:var(--muted);font-size:14px}
+main{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+#hint{
+  position:absolute;left:12px;bottom:max(12px, env(safe-area-inset-bottom));z-index:20;
+  padding:7px 11px;border-radius:999px;background:rgba(0,0,0,.62);
+  border:1px solid rgba(0,255,135,.3);font-size:12px;color:var(--muted);pointer-events:none;
+  max-width:calc(100% - 150px);
 }
-.gem-item:hover {
-  background: rgba(0,255,135,0.08);
-  border-left-color: var(--neon-pink);
+#hint b{color:var(--green)}
+#controls{
+  position:absolute;right:12px;bottom:max(12px, env(safe-area-inset-bottom));z-index:20;
+  display:flex;gap:8px;
 }
-.search-highlight {
-  background: rgba(255,204,0,0.2);
-  animation: pulse 1.5s infinite;
+.ctl{
+  min-width:44px;height:44px;padding:0 12px;border-radius:12px;cursor:pointer;
+  background:rgba(0,0,0,.68);border:1px solid var(--line);color:var(--cyan);
+  font:800 13px system-ui;letter-spacing:.06em;
 }
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 5px var(--neon-yellow); }
-  50% { box-shadow: 0 0 20px var(--neon-yellow); }
+.ctl:active{background:rgba(96,239,255,.2)}
+#sheet{
+  position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:58dvh;
+  display:flex;flex-direction:column;
+  background:rgba(14,14,24,.98);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65);
+  transform:translateY(106%);transition:transform .26s ease;
+  padding-bottom:env(safe-area-inset-bottom);
 }
-#canvas-container {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
+#sheet.open{transform:translateY(0)}
+#sheet-head{
+  flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px 8px;
 }
-#map-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: grab;
+#sheet-head .grip{position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:44px;height:4px;border-radius:2px;background:rgba(232,232,240,.3)}
+#sheet-title{flex:1;min-width:0;margin:4px 0 0;font-size:17px;line-height:1.2}
+#sheet-sub{font-size:12px;color:var(--muted);margin-top:2px}
+#sheet-close{
+  flex:none;width:40px;height:40px;border-radius:12px;cursor:pointer;font-size:18px;
+  background:rgba(0,0,0,.4);border:1px solid var(--line);color:var(--text);
 }
-#map-canvas:active {
-  cursor: grabbing;
+#sheet-body{overflow-y:auto;padding:4px 14px 16px;-webkit-overflow-scrolling:touch}
+.gem{border-left:3px solid var(--green);padding:9px 10px;border-radius:0 10px 10px 0;margin-bottom:6px}
+.gem.match{background:rgba(255,204,0,.13);border-left-color:var(--yellow);
+  box-shadow:inset 0 0 0 1px rgba(255,204,0,.45)}
+.gem a{color:var(--cyan);font-weight:650;text-decoration:none;font-size:15px}
+.gem a:active{color:var(--green)}
+.gem p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
+.cat-btn{
+  display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;
+  padding:13px 12px;margin-bottom:7px;border-radius:12px;text-align:left;font:inherit;
+  background:rgba(255,255,255,.03);border:1px solid rgba(232,232,240,.14);color:var(--text);
 }
-.panel {
-  background: rgba(10,10,15,0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(96,239,255,0.3);
-  box-shadow: 0 0 30px rgba(0,0,0,0.5), 0 0 20px rgba(96,239,255,0.15);
+.cat-btn:active{background:rgba(0,255,135,.12)}
+.cat-btn .n{font-weight:700}
+.cat-btn .k{font-size:12px;color:var(--muted)}
+.fine{margin-top:14px;font-size:10.5px;line-height:1.5;color:rgba(232,232,240,.38)}
+#toast{
+  position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.25s;
+  padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.85);
+  border:1px solid var(--yellow);color:var(--yellow);font:700 13px system-ui;white-space:nowrap;
 }
-.sigil {
-  width: 32px;
-  height: 32px;
+#toast.show{transform:translate(-50%,0);opacity:1}
+/* Landscape phones: right-hand sheet instead of a bottom sheet eating the map */
+@media (max-height:520px) and (orientation:landscape){
+  header{padding:4px 12px}
+  #sigil,#sigil svg{width:28px;height:28px}
+  .brand .sub{display:none}
+  .head-btn{min-height:36px;padding:6px 12px}
+  #search-wrap{position:fixed;top:46px;left:0;width:min(430px,56vw);padding:8px 12px 4px}
+  #search{min-height:40px}
+  #sheet{left:auto;top:45px;bottom:0;width:min(350px,58vw);max-height:none;
+    border-radius:18px 0 0 18px;border-top:none;border-left:1px solid var(--line);
+    transform:translateX(106%)}
+  #sheet.open{transform:translateX(0)}
+  #sheet-head .grip{display:none}
+  #search-wrap{padding-top:6px}
 }
-@media (max-width: 768px) {
-  .side-panel {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 45vh;
-    z-index: 50;
-    border-radius: 16px 16px 0 0;
-  }
-  .header-stamp {
-    font-size: 0.75rem;
-  }
+/* Desktop: docked vault panel */
+@media (min-width:900px){
+  #sheet{left:auto;top:57px;bottom:0;width:390px;max-height:none;
+    border-radius:0;border-top:none;border-left:1px solid var(--line);
+    transform:translateX(106%)}
+  #sheet.open{transform:translateX(0)}
+  #sheet-head .grip{display:none}
+  #results{right:auto;width:548px}
+}
+@media (prefers-reduced-motion:reduce){
+  #sheet,#toast{transition:none}
 }
 </style>
 </head>
-<body class="flex flex-col h-screen">
-<!-- BRAND STAMP -->
-<header class="header-stamp px-4 py-2 flex items-center justify-between z-40">
-  <div class="flex items-center gap-3">
-    <svg class="sigil" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="glow">
-          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <path d="M8 48 L24 16 L40 48 L32 48 L24 28 L16 48 Z" fill="none" stroke="#00ff87" stroke-width="2" filter="url(#glow)"/>
-      <circle cx="32" cy="36" r="4" fill="#ff0080" filter="url(#glow)"/>
-      <path d="M28 36 L36 36 M32 32 L32 40" stroke="#60efff" stroke-width="1"/>
+<body>
+<header>
+  <button id="sigil" aria-label="NEX•US sigil" title="NEX•US">
+    <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+      <path d="M10 50 L26 14 L42 50 L33 50 L26 30 L19 50 Z" fill="none" stroke="#00ff87" stroke-width="3"/>
+      <path d="M44 42 L54 52 M54 42 L44 52" stroke="#ffcc00" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="26" cy="40" r="4" fill="#ff0080"/>
     </svg>
-    <div>
-      <div class="text-lg font-bold tracking-widest" style="color: #00ff87;">NEXUS</div>
-      <div class="text-xs opacity-80" style="color: #60efff;">NExtended Xperimental USers</div>
-    </div>
+  </button>
+  <div class="brand">
+    <div class="name">NEX•US</div>
+    <div class="sub">Treasure Cartographer</div>
   </div>
-  <div class="text-right text-xs">
-    <div style="color: #ffcc00;">DoubleA · AntManThePro</div>
-    <div class="opacity-60">Treasure Cartographer</div>
-  </div>
+  <button class="head-btn" id="vault-btn">VAULTS</button>
+  <button class="head-btn" id="export-btn">EXPORT</button>
 </header>
 
-<!-- MAIN LAYOUT -->
-<div class="flex flex-1 overflow-hidden">
-  <!-- CANVAS MAP -->
-  <div id="canvas-container" class="relative">
-    <canvas id="map-canvas"></canvas>
-    <div class="absolute top-4 left-4 right-4 md:right-auto md:w-80 z-30">
-      <input id="search" type="text" placeholder="Hunt for gems... (OWASP, CyberChef, RFC...)" 
-             class="w-full bg-black/70 border border-cyan-400/50 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-green-400 glow-border placeholder-gray-500">
-    </div>
-    <div class="absolute bottom-4 left-4 text-xs opacity-70 flex gap-4">
-      <span id="stats">Gems: 0</span>
-      <span id="zoom-info">Zoom: 1.0x</span>
-    </div>
+<div id="search-wrap">
+  <div id="search-row">
+    <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+      placeholder="Hunt for gems… (OWASP, CyberChef, RFC)"
+      aria-label="Search gems">
+    <button id="clear-search" aria-label="Clear search">✕</button>
   </div>
-
-  <!-- SIDE PANEL -->
-  <aside id="side-panel" class="panel side-panel w-full md:w-96 lg:w-[28rem] overflow-y-auto p-4 hidden md:block">
-    <div class="flex justify-between items-center mb-3">
-      <h2 class="text-lg font-bold" style="color: #00ff87;">VAULT CONTENTS</h2>
-      <button id="export-btn" class="text-xs px-3 py-1 rounded border border-pink-500/50 text-pink-400 hover:bg-pink-500/10">EXPORT</button>
-    </div>
-    <div id="panel-content" class="space-y-2 text-sm">
-      <p class="opacity-60">Click a category node on the map to reveal its hidden gems.</p>
-    </div>
-  </aside>
+  <div id="results" role="listbox" aria-label="Search results"></div>
 </div>
 
+<main id="stage">
+  <canvas id="map" tabindex="0" role="img"
+    aria-label="Treasure map of nine open source vaults. Tap a vault node, or use the VAULTS button, to reveal its gems."></canvas>
+  <div id="hint"><b id="stats">43 gems · 9 vaults</b> · v1.1 · tap a vault</div>
+  <div id="controls">
+    <button class="ctl" id="zoom-out" aria-label="Zoom out">−</button>
+    <button class="ctl" id="zoom-in" aria-label="Zoom in">+</button>
+    <button class="ctl" id="fit-btn">FIT</button>
+  </div>
+</main>
+
+<section id="sheet" aria-label="Vault contents">
+  <div id="sheet-head">
+    <div class="grip"></div>
+    <div style="flex:1;min-width:0">
+      <h2 id="sheet-title">VAULT CONTENTS</h2>
+      <div id="sheet-sub">Pick a vault to reveal its hidden gems.</div>
+    </div>
+    <button id="sheet-close" aria-label="Close vault contents">✕</button>
+  </div>
+  <div id="sheet-body"></div>
+</section>
+
+<div id="toast" role="status"></div>
+
 <script>
-// === TREASURE DATA (curated from the map) ===
+"use strict";
+/* === TREASURE DATA (unchanged from v1.0 — 9 vaults, 43 gems) === */
 const TREASURES = {
   "Security & Privacy": {
     color: "#ff0080",
@@ -255,279 +317,432 @@ const TREASURES = {
   }
 };
 
-// === STATE ===
-let canvas, ctx, W, H;
-let offsetX = 0, offsetY = 0, scale = 1;
-let isDragging = false, lastX, lastY;
-let particles = [];
-let selectedCategory = null;
-let searchTerm = "";
+/* Short map labels so phone-width labels never collide */
+const SHORT = {
+  "Security & Privacy":"Security",
+  "System Administration":"SysAdmin",
+  "Development Superpowers":"Development",
+  "Data Science & ML":"Data & ML",
+  "Web Development":"Web Dev",
+  "Reverse Engineering":"Reverse Eng",
+  "Documentation & Internals":"Docs & Internals",
+  "Productivity & CLI":"Productivity",
+  "Cryptography":"Cryptography"
+};
+/* Portrait phones get a staggered two-column chart; landscape/desktop keep the original layout */
+const PORTRAIT_POS = {
+  "Security & Privacy":{x:.27,y:.11},
+  "Development Superpowers":{x:.73,y:.19},
+  "System Administration":{x:.27,y:.29},
+  "Cryptography":{x:.73,y:.37},
+  "Data Science & ML":{x:.27,y:.47},
+  "Web Development":{x:.73,y:.55},
+  "Documentation & Internals":{x:.27,y:.65},
+  "Productivity & CLI":{x:.73,y:.73},
+  "Reverse Engineering":{x:.50,y:.87}
+};
+/* Landscape phones get a wide two-row chart instead of a squashed desktop map */
+const LANDSCAPE_POS = {
+  "Security & Privacy":{x:.10,y:.26},
+  "System Administration":{x:.32,y:.15},
+  "Development Superpowers":{x:.54,y:.26},
+  "Cryptography":{x:.76,y:.15},
+  "Reverse Engineering":{x:.92,y:.34},
+  "Data Science & ML":{x:.18,y:.62},
+  "Web Development":{x:.42,y:.74},
+  "Documentation & Internals":{x:.64,y:.62},
+  "Productivity & CLI":{x:.86,y:.74}
+};
+/* Fixed chart routes — drawn the same every frame (v1.0 re-randomized them 60×/sec) */
+const ROUTES = [
+  ["Security & Privacy","System Administration"],
+  ["System Administration","Development Superpowers"],
+  ["Development Superpowers","Cryptography"],
+  ["Cryptography","Reverse Engineering"],
+  ["Security & Privacy","Data Science & ML"],
+  ["Data Science & ML","Web Development"],
+  ["Web Development","Reverse Engineering"],
+  ["Data Science & ML","Documentation & Internals"],
+  ["Documentation & Internals","Productivity & CLI"],
+  ["Productivity & CLI","Web Development"],
+  ["System Administration","Data Science & ML"],
+  ["Cryptography","Web Development"]
+];
 
-// === CANVAS SETUP ===
-function init() {
-  canvas = document.getElementById('map-canvas');
-  ctx = canvas.getContext('2d');
-  resize();
-  window.addEventListener('resize', resize);
-  
-  // Interaction
-  canvas.addEventListener('mousedown', startDrag);
-  canvas.addEventListener('mousemove', drag);
-  canvas.addEventListener('mouseup', endDrag);
-  canvas.addEventListener('mouseleave', endDrag);
-  canvas.addEventListener('wheel', zoom);
-  canvas.addEventListener('click', onClick);
-  
-  // Touch
-  canvas.addEventListener('touchstart', e => { e.preventDefault(); startDrag(e.touches[0]); }, {passive:false});
-  canvas.addEventListener('touchmove', e => { e.preventDefault(); drag(e.touches[0]); }, {passive:false});
-  canvas.addEventListener('touchend', endDrag);
-  
-  document.getElementById('search').addEventListener('input', e => {
-    searchTerm = e.target.value.toLowerCase();
-    renderPanel();
-  });
-  
-  document.getElementById('export-btn').addEventListener('click', exportData);
-  
-  // Init particles
-  for (let i = 0; i < 80; i++) {
-    particles.push(spawnParticle());
+const $ = id => document.getElementById(id);
+const canvas = $("map"), ctx = canvas.getContext("2d");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let CW = 0, CH = 0, layout = "portrait";
+let view = { scale: .5, cx: 0, cy: 0, userMoved: false };
+let selected = null, searchTerm = "", eggMode = false;
+const pointers = new Map();
+let downAt = 0, downX = 0, downY = 0, dragDist = 0, pinching = false, pinchDist = 0;
+
+const worldSize = () => layout === "portrait" ? { w: 720, h: 1040 }
+  : layout === "landscape" ? { w: 1200, h: 620 } : { w: 1000, h: 800 };
+function nodeWorld(name){
+  const p = layout === "portrait" ? PORTRAIT_POS[name]
+    : layout === "landscape" ? LANDSCAPE_POS[name] : TREASURES[name];
+  const s = worldSize();
+  return { x: (p.x - .5) * s.w, y: (p.y - .5) * s.h };
+}
+function worldToScreen(wx, wy){
+  return { x: (wx - view.cx) * view.scale + CW / 2,
+           y: (wy - view.cy) * view.scale + CH / 2 };
+}
+function screenToWorld(sx, sy){
+  return { x: (sx - CW / 2) / view.scale + view.cx,
+           y: (sy - CH / 2) / view.scale + view.cy };
+}
+/* Space the open sheet steals from the chart, so FIT keeps nodes clear of it */
+function sheetInsets(){
+  const ins = { l:0, r:0, t:0, b:0 };
+  if (innerHeight <= 520 && innerWidth > innerHeight) ins.t = 58; /* floating search */
+  if (!$("sheet").classList.contains("open")) return ins;
+  if (innerWidth >= 900) ins.r = 390;
+  else if (innerHeight <= 520 && innerWidth > innerHeight)
+    ins.r = Math.min(350, innerWidth * .58);
+  else ins.b = Math.min(innerHeight * .58, CH * .62);
+  return ins;
+}
+function fitView(){
+  const pts = Object.keys(TREASURES).map(nodeWorld);
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const ins = sheetInsets();
+  const availW = Math.max(200, CW - ins.l - ins.r);
+  const availH = Math.max(200, CH - ins.t - ins.b);
+  /* screen-px padding covers node radius, label width, and the bottom hint/controls */
+  const padW = CW < 520 ? 150 : 130, padH = CH < 520 ? 105 : 150;
+  view.scale = Math.max(.22, Math.min(1.5,
+    Math.min((availW - padW) / Math.max(1, maxX - minX),
+             (availH - padH) / Math.max(1, maxY - minY))));
+  const bcx = (minX + maxX) / 2, bcy = (minY + maxY) / 2;
+  view.cx = bcx + (CW / 2 - (ins.l + availW / 2)) / view.scale;
+  view.cy = bcy + (CH / 2 - (ins.t + availH / 2)) / view.scale + 24 / view.scale;
+  view.userMoved = false;
+}
+function resize(){
+  const stage = $("stage").getBoundingClientRect();
+  const wasLayout = layout;
+  CW = Math.max(200, stage.width); CH = Math.max(200, stage.height);
+  layout = CH > CW * 1.02 ? "portrait" : CH <= 520 ? "landscape" : "desktop";
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(CW * dpr);
+  canvas.height = Math.round(CH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (layout !== wasLayout || !view.userMoved) fitView();
+}
+
+/* ---------- drawing ---------- */
+const particles = ROUTES.flatMap((r, i) =>
+  [0, 1, 2].map(k => ({ route: i, t: (k / 3 + i * .07) % 1,
+                        speed: .0016 + (i % 5) * .0004 })));
+function draw(now){
+  ctx.clearRect(0, 0, CW, CH);
+  /* chart grid in world space, so it pans/zooms with the map */
+  const tl = screenToWorld(0, 0), br = screenToWorld(CW, CH);
+  ctx.strokeStyle = "rgba(0,255,135,.055)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = Math.floor(tl.x / 80) * 80; x <= br.x; x += 80){
+    const sx = worldToScreen(x, 0).x; ctx.moveTo(sx, 0); ctx.lineTo(sx, CH);
   }
-  
-  updateStats();
-  requestAnimationFrame(loop);
-}
-
-function resize() {
-  const container = document.getElementById('canvas-container');
-  W = canvas.width = container.clientWidth * devicePixelRatio;
-  H = canvas.height = container.clientHeight * devicePixelRatio;
-  canvas.style.width = container.clientWidth + 'px';
-  canvas.style.height = container.clientHeight + 'px';
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-}
-
-function worldToScreen(wx, wy) {
-  return {
-    x: (wx * 1000 + offsetX) * scale + W / devicePixelRatio / 2,
-    y: (wy * 800 + offsetY) * scale + H / devicePixelRatio / 2
-  };
-}
-
-function screenToWorld(sx, sy) {
-  return {
-    x: ((sx - W / devicePixelRatio / 2) / scale - offsetX) / 1000,
-    y: ((sy - H / devicePixelRatio / 2) / scale - offsetY) / 800
-  };
-}
-
-// === PARTICLES ===
-function spawnParticle() {
-  const cats = Object.keys(TREASURES);
-  const from = cats[Math.floor(Math.random() * cats.length)];
-  const to = cats[Math.floor(Math.random() * cats.length)];
-  return {
-    from, to,
-    t: Math.random(),
-    speed: 0.002 + Math.random() * 0.004,
-    size: 1.5 + Math.random() * 2,
-    color: TREASURES[from].color
-  };
-}
-
-function updateParticles() {
-  particles.forEach(p => {
-    p.t += p.speed;
-    if (p.t > 1) {
-      Object.assign(p, spawnParticle());
-      p.t = 0;
+  for (let y = Math.floor(tl.y / 80) * 80; y <= br.y; y += 80){
+    const sy = worldToScreen(0, y).y; ctx.moveTo(0, sy); ctx.lineTo(CW, sy);
+  }
+  ctx.stroke();
+  /* routes */
+  ctx.strokeStyle = "rgba(96,239,255,.28)"; ctx.lineWidth = 1.5;
+  for (const [a, b] of ROUTES){
+    const pa = nodeWorld(a), pb = nodeWorld(b);
+    const sa = worldToScreen(pa.x, pa.y), sb = worldToScreen(pb.x, pb.y);
+    ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+  }
+  /* particles sailing the routes */
+  if (!reduceMotion){
+    for (const p of particles){
+      p.t = (p.t + p.speed) % 1;
+      const [a, b] = ROUTES[p.route];
+      const pa = nodeWorld(a), pb = nodeWorld(b);
+      const s = worldToScreen(pa.x + (pb.x - pa.x) * p.t, pa.y + (pb.y - pa.y) * p.t);
+      ctx.fillStyle = TREASURES[a].color;
+      ctx.shadowBlur = 12; ctx.shadowColor = TREASURES[a].color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2); ctx.fill();
     }
-  });
+    ctx.shadowBlur = 0;
+  }
+  /* vault nodes */
+  for (const name of Object.keys(TREASURES)){
+    const cat = TREASURES[name], w = nodeWorld(name), s = worldToScreen(w.x, w.y);
+    const isSel = selected === name;
+    const matches = searchTerm && (name.toLowerCase().includes(searchTerm) ||
+      cat.gems.some(g => (g.name + " " + g.desc).toLowerCase().includes(searchTerm)));
+    const r = isSel ? 24 : 21;
+    ctx.shadowBlur = isSel || matches || eggMode ? 30 : 15;
+    ctx.shadowColor = eggMode ? "#ffcc00" : cat.color;
+    ctx.fillStyle = isSel ? cat.color : "rgba(10,10,15,.92)";
+    ctx.strokeStyle = matches ? "#ffcc00" : cat.color;
+    ctx.lineWidth = isSel || matches ? 3 : 2;
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff"; ctx.font = "800 13px system-ui";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(cat.gems.length), s.x, s.y + .5);
+    /* label with a backing pill so routes never strike through the words */
+    const label = SHORT[name];
+    ctx.font = "650 11.5px system-ui";
+    const lw = ctx.measureText(label).width + 14;
+    const ly = s.y + r + 13;
+    ctx.fillStyle = "rgba(10,10,15,.78)";
+    ctx.beginPath(); ctx.roundRect(s.x - lw / 2, ly - 10, lw, 20, 10); ctx.fill();
+    ctx.fillStyle = matches ? "#ffcc00" : "#e8e8f0";
+    ctx.fillText(label, s.x, ly + .5);
+  }
+}
+function loop(now){ draw(now); requestAnimationFrame(loop); }
+
+/* ---------- sheet ---------- */
+const esc = s => s.replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function finePrint(){
+  return `<p class="fine">NEX•US Treasure Cartographer v1.1 · DoubleA · AntManThePro<br>
+  psst — tap the sigil five times. the ant knows where the treasure is buried. 🐜</p>`;
+}
+function renderVaultList(){
+  $("sheet-title").textContent = "VAULT CONTENTS";
+  $("sheet-title").style.color = "var(--green)";
+  $("sheet-sub").textContent = "Pick a vault to reveal its hidden gems.";
+  $("sheet-body").innerHTML = Object.keys(TREASURES).map(name => `
+    <button class="cat-btn" data-cat="${esc(name)}">
+      <span class="n" style="color:${TREASURES[name].color}">${esc(name)}</span>
+      <span class="k">${TREASURES[name].gems.length} gems ›</span>
+    </button>`).join("") + finePrint();
+  $("sheet-body").querySelectorAll("[data-cat]").forEach(btn =>
+    btn.addEventListener("click", () => selectCategory(btn.dataset.cat, { center:true })));
+}
+function renderCategory(name){
+  const cat = TREASURES[name];
+  $("sheet-title").textContent = name;
+  $("sheet-title").style.color = cat.color;
+  $("sheet-sub").textContent = cat.gems.length + " gems · tap one to open it";
+  $("sheet-body").innerHTML = cat.gems.map(g => {
+    const match = searchTerm &&
+      (g.name + " " + g.desc).toLowerCase().includes(searchTerm);
+    return `<div class="gem${match ? " match" : ""}">
+      <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a>
+      <p>${esc(g.desc)}</p></div>`;
+  }).join("") + finePrint();
+  const hit = $("sheet-body").querySelector(".gem.match");
+  if (hit) hit.scrollIntoView({ block:"center" });
+  else $("sheet-body").scrollTop = 0;
+}
+function openSheet(){ $("sheet").classList.add("open"); }
+function closeSheet(){
+  $("sheet").classList.remove("open");
+  if (!view.userMoved) fitView();
+}
+function centerOn(name){
+  const w = nodeWorld(name), ins = sheetInsets();
+  view.cx = w.x + (CW / 2 - (ins.l + (CW - ins.l - ins.r) / 2)) / view.scale;
+  view.cy = w.y + (CH / 2 - (ins.t + (CH - ins.t - ins.b) / 2)) / view.scale;
+  view.userMoved = true;
+}
+function selectCategory(name, opts = {}){
+  selected = name;
+  renderCategory(name);
+  openSheet();
+  if (opts.center) centerOn(name);
 }
 
-// === RENDERING ===
-function draw() {
-  ctx.clearRect(0, 0, W, H);
-  const dpr = devicePixelRatio;
-  
-  // Background grid
-  ctx.strokeStyle = 'rgba(0,255,135,0.05)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 20; i++) {
-    const x = (i * 80 + offsetX * scale) % (W/dpr);
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H/dpr); ctx.stroke();
-    const y = (i * 80 + offsetY * scale) % (H/dpr);
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W/dpr, y); ctx.stroke();
+/* ---------- search ---------- */
+function searchHits(){
+  if (!searchTerm) return [];
+  const hits = [];
+  for (const name of Object.keys(TREASURES))
+    for (const g of TREASURES[name].gems)
+      if ((g.name + " " + g.desc + " " + name).toLowerCase().includes(searchTerm))
+        hits.push({ gem:g, cat:name });
+  return hits;
+}
+function renderResults(){
+  const box = $("results");
+  $("clear-search").classList.toggle("show", !!searchTerm);
+  if (!searchTerm){ box.classList.remove("show"); box.innerHTML = ""; return; }
+  const hits = searchHits();
+  box.innerHTML = hits.length
+    ? hits.slice(0, 10).map((h, i) => `
+      <button class="result" data-i="${i}" role="option">
+        <span class="g">${esc(h.gem.name)}</span>
+        <span class="c">${esc(SHORT[h.cat])}</span>
+      </button>`).join("") +
+      (hits.length > 10 ? `<div class="result-none">…and ${hits.length - 10} more — keep typing to narrow it down.</div>` : "")
+    : `<div class="result-none">No gems match “${esc(searchTerm)}” yet. Try OWASP, CyberChef, or RFC.</div>`;
+  box.classList.add("show");
+  box.querySelectorAll(".result").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const hit = hits[Number(btn.dataset.i)];
+      box.classList.remove("show");
+      $("search").blur();
+      selectCategory(hit.cat, { center:true });
+    }));
+}
+$("search").addEventListener("input", e => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  renderResults();
+  if (selected) renderCategory(selected);
+});
+$("search").addEventListener("focus", renderResults);
+$("search").addEventListener("keydown", e => {
+  if (e.key === "Enter"){
+    const first = $("results").querySelector(".result");
+    if (first) first.click();
   }
-  
-  // Connections
-  const cats = Object.keys(TREASURES);
-  ctx.strokeStyle = 'rgba(96,239,255,0.25)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < cats.length; i++) {
-    for (let j = i + 1; j < cats.length; j++) {
-      if (Math.random() > 0.7) continue; // sparse connections
-      const a = worldToScreen(TREASURES[cats[i]].x, TREASURES[cats[i]].y);
-      const b = worldToScreen(TREASURES[cats[j]].x, TREASURES[cats[j]].y);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
+  if (e.key === "Escape") clearSearch();
+});
+function clearSearch(){
+  $("search").value = ""; searchTerm = "";
+  renderResults();
+  if (selected) renderCategory(selected);
+}
+$("clear-search").addEventListener("click", () => { clearSearch(); $("search").focus(); });
+
+/* ---------- pointer: pan, pinch, tap ---------- */
+function canvasPos(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  pointers.set(e.pointerId, canvasPos(e));
+  if (pointers.size === 1){
+    downAt = performance.now(); dragDist = 0; pinching = false;
+    const p = canvasPos(e); downX = p.x; downY = p.y;
+  } else if (pointers.size === 2){
+    pinching = true;
+    const [a, b] = [...pointers.values()];
+    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  $("results").classList.remove("show");
+});
+canvas.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId), now = canvasPos(e);
+  pointers.set(e.pointerId, now);
+  if (pointers.size === 1 && !pinching){
+    const dx = now.x - prev.x, dy = now.y - prev.y;
+    dragDist += Math.hypot(dx, dy);
+    if (dragDist > 4){
+      view.cx -= dx / view.scale; view.cy -= dy / view.scale;
+      view.userMoved = true;
     }
+  } else if (pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mid = { x:(a.x + b.x) / 2, y:(a.y + b.y) / 2 };
+    if (pinchDist > 0) zoomBy(d / pinchDist, mid.x, mid.y);
+    pinchDist = d;
   }
-  
-  // Particles
-  particles.forEach(p => {
-    const a = worldToScreen(TREASURES[p.from].x, TREASURES[p.from].y);
-    const b = worldToScreen(TREASURES[p.to].x, TREASURES[p.to].y);
-    const x = a.x + (b.x - a.x) * p.t;
-    const y = a.y + (b.y - a.y) * p.t;
-    ctx.fillStyle = p.color;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = p.color;
-    ctx.beginPath();
-    ctx.arc(x, y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  });
-  
-  // Category nodes
-  cats.forEach(name => {
-    const cat = TREASURES[name];
-    const pos = worldToScreen(cat.x, cat.y);
-    const isSelected = selectedCategory === name;
-    const matches = searchTerm && (
-      name.toLowerCase().includes(searchTerm) ||
-      cat.gems.some(g => g.name.toLowerCase().includes(searchTerm) || g.desc.toLowerCase().includes(searchTerm))
-    );
-    
-    // Glow
-    ctx.shadowBlur = isSelected || matches ? 30 : 15;
-    ctx.shadowColor = cat.color;
-    
-    // Node circle
-    ctx.fillStyle = isSelected ? cat.color : 'rgba(10,10,15,0.9)';
-    ctx.strokeStyle = cat.color;
-    ctx.lineWidth = isSelected ? 3 : 2;
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, isSelected ? 28 : 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    
-    // Inner gem count
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px system-ui';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(cat.gems.length, pos.x, pos.y);
-    
-    // Label
-    ctx.fillStyle = matches ? '#ffcc00' : '#e0e0e0';
-    ctx.font = 'bold 12px system-ui';
-    ctx.fillText(name, pos.x, pos.y + 38);
-    
-    ctx.shadowBlur = 0;
-  });
-  
-  document.getElementById('zoom-info').textContent = `Zoom: ${scale.toFixed(1)}x`;
+});
+function endPointer(e){
+  const wasTap = pointers.size === 1 && !pinching &&
+    dragDist < 10 && performance.now() - downAt < 500;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchDist = 0;
+  if (!wasTap) return;
+  const p = canvasPos(e);
+  let best = null, bestD = 40; /* generous thumb target */
+  for (const name of Object.keys(TREASURES)){
+    const w = nodeWorld(name), s = worldToScreen(w.x, w.y);
+    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    if (d < bestD){ bestD = d; best = name; }
+  }
+  if (best){
+    const s = worldToScreen(nodeWorld(best).x, nodeWorld(best).y);
+    /* if the sheet would cover the tapped node, slide the chart up first */
+    selectCategory(best, { center: s.y > CH * .55 && innerWidth < 900 });
+  }
 }
-
-function loop() {
-  updateParticles();
-  draw();
-  requestAnimationFrame(loop);
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", e => pointers.delete(e.pointerId));
+function zoomBy(factor, sx = CW / 2, sy = CH / 2){
+  const before = screenToWorld(sx, sy);
+  view.scale = Math.max(.22, Math.min(2.6, view.scale * factor));
+  const after = screenToWorld(sx, sy);
+  view.cx += before.x - after.x; view.cy += before.y - after.y;
+  view.userMoved = true;
 }
-
-// === INTERACTION ===
-function startDrag(e) {
-  isDragging = true;
-  lastX = e.clientX || e.pageX;
-  lastY = e.clientY || e.pageY;
-}
-function drag(e) {
-  if (!isDragging) return;
-  const x = e.clientX || e.pageX;
-  const y = e.clientY || e.pageY;
-  offsetX += (x - lastX) / scale;
-  offsetY += (y - lastY) / scale;
-  lastX = x;
-  lastY = y;
-}
-function endDrag() { isDragging = false; }
-
-function zoom(e) {
+canvas.addEventListener("wheel", e => {
   e.preventDefault();
-  const delta = e.deltaY > 0 ? 0.9 : 1.1;
-  scale = Math.max(0.4, Math.min(2.5, scale * delta));
-}
+  const p = canvasPos(e);
+  zoomBy(e.deltaY > 0 ? .9 : 1.1, p.x, p.y);
+}, { passive:false });
+canvas.addEventListener("keydown", e => {
+  if (e.key === "+" || e.key === "=") zoomBy(1.2);
+  if (e.key === "-") zoomBy(1 / 1.2);
+  if (e.key === "0") fitView();
+});
+$("zoom-in").addEventListener("click", () => zoomBy(1.3));
+$("zoom-out").addEventListener("click", () => zoomBy(1 / 1.3));
+$("fit-btn").addEventListener("click", fitView);
+$("vault-btn").addEventListener("click", () => { renderVaultList(); openSheet(); });
+$("sheet-close").addEventListener("click", closeSheet);
 
-function onClick(e) {
-  const rect = canvas.getBoundingClientRect();
-  const sx = e.clientX - rect.left;
-  const sy = e.clientY - rect.top;
-  const world = screenToWorld(sx, sy);
-  
-  Object.keys(TREASURES).forEach(name => {
-    const cat = TREASURES[name];
-    const dx = world.x - cat.x;
-    const dy = world.y - cat.y;
-    if (Math.sqrt(dx*dx + dy*dy) < 0.08) {
-      selectedCategory = name;
-      renderPanel();
-      // Mobile: show panel
-      if (window.innerWidth < 768) {
-        document.getElementById('side-panel').classList.remove('hidden');
-      }
-    }
-  });
-}
-
-function renderPanel() {
-  const content = document.getElementById('panel-content');
-  if (!selectedCategory) {
-    content.innerHTML = '<p class="opacity-60">Click a category node on the map to reveal its hidden gems.</p>';
-    return;
-  }
-  
-  const cat = TREASURES[selectedCategory];
-  let html = `<div class="mb-4">
-    <h3 class="text-base font-bold" style="color:${cat.color}">${selectedCategory}</h3>
-    <p class="text-xs opacity-60">${cat.gems.length} gems</p>
-  </div>`;
-  
-  cat.gems.forEach(gem => {
-    const match = searchTerm && (gem.name.toLowerCase().includes(searchTerm) || gem.desc.toLowerCase().includes(searchTerm));
-    html += `
-      <div class="gem-item p-2 rounded ${match ? 'search-highlight' : ''}">
-        <a href="${gem.url}" target="_blank" class="font-medium hover:text-green-400" style="color:#60efff">${gem.name}</a>
-        <p class="text-xs opacity-70 mt-0.5">${gem.desc}</p>
-      </div>`;
-  });
-  
-  content.innerHTML = html;
-}
-
-function updateStats() {
-  const total = Object.values(TREASURES).reduce((s, c) => s + c.gems.length, 0);
-  document.getElementById('stats').textContent = `Gems: ${total}`;
-}
-
-function exportData() {
+/* ---------- export ---------- */
+$("export-btn").addEventListener("click", () => {
   const data = {
-    meta: { title: "NEXUS Open Source Treasure Map", operator: "DoubleA @ AntManThePro", generated: new Date().toISOString() },
-    treasures: TREASURES
+    meta:{ title:"NEX•US Open Source Treasure Map",
+           operator:"DoubleA @ AntManThePro", version:"1.1.0",
+           generated:new Date().toISOString() },
+    treasures:TREASURES
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'nexus-treasure-map.json';
-  a.click();
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "nexus-treasure-map.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Treasure map exported 🗺️");
+});
+
+/* ---------- easter egg ---------- */
+let sigilTaps = 0, sigilTimer = 0;
+$("sigil").addEventListener("click", () => {
+  clearTimeout(sigilTimer);
+  sigilTimer = setTimeout(() => sigilTaps = 0, 1600);
+  if (++sigilTaps >= 5){
+    sigilTaps = 0; eggMode = !eggMode;
+    toast(eggMode ? "🐜 CAPED ANT MODE — X marks every spot"
+                  : "Caped Ant Mode off. Back to work.");
+  }
+});
+let toastTimer = 0;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-// Boot
-init();
+/* ---------- boot ---------- */
+const total = Object.values(TREASURES).reduce((s, c) => s + c.gems.length, 0);
+$("stats").textContent = total + " gems · " + Object.keys(TREASURES).length + " vaults";
+renderVaultList();
+resize();
+addEventListener("resize", resize);
+addEventListener("orientationchange", () => setTimeout(resize, 60));
+if (innerWidth >= 900) openSheet();
+fitView();
+requestAnimationFrame(loop);
+
+/* small test surface for the independent checker */
+window.__treasure = {
+  version:"1.1.0", treasures:TREASURES, fitView, selectCategory,
+  nodeScreenPositions:() => Object.fromEntries(Object.keys(TREASURES).map(n => {
+    const w = nodeWorld(n); return [n, worldToScreen(w.x, w.y)];
+  })),
+  canvasSize:() => ({ w:CW, h:CH }),
+  state:() => ({ scale:view.scale, cx:view.cx, cy:view.cy, selected, layout })
+};
 </script>
 </body>
 </html>
