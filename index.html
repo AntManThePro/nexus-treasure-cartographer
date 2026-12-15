@@ -168,7 +168,7 @@ main{position:relative;flex:1;min-height:0}
   #gate-nugget{display:block;margin:0 auto;filter:drop-shadow(0 6px 18px rgba(255,204,0,.35))}
   #gate-card .g-name{font-weight:800;letter-spacing:.18em;color:#00ff87;font-size:20px;margin-top:10px}
   #gate-card .g-sub{color:#cfe8d8;opacity:.85;margin:4px 0 18px;font-size:14px}
-  #gate-pass{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #00ff8766;background:#04100a;color:#eafff2;font-size:17px;text-align:center;outline:none}
+  #gate-pass{-webkit-text-security:disc;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #00ff8766;background:#04100a;color:#eafff2;font-size:17px;text-align:center;outline:none}
   #gate-pass:focus{border-color:#00ff87;box-shadow:0 0 0 3px #00ff8733}
   #gate-unlock{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:#00ff87;color:#03130a;font-weight:800;letter-spacing:.14em;font-size:15px;cursor:pointer}
   #gate-err{min-height:20px;color:#ff5c8a;font-size:13px;margin-top:10px}
@@ -186,7 +186,7 @@ main{position:relative;flex:1;min-height:0}
     <div class="g-name">NEX•US</div>
     <div class="g-sub">Treasure Cartographer · locked vault 🪙✨</div>
     <form id="gate-form">
-      <input id="gate-pass" type="password" autocomplete="current-password" enterkeyhint="go"
+      <input id="gate-pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"
         placeholder="Speak the treasure phrase" aria-label="Treasure phrase">
       <button id="gate-unlock" type="submit">UNLOCK THE VAULT 🪙</button>
     </form>
@@ -224,7 +224,7 @@ main{position:relative;flex:1;min-height:0}
 <main id="stage">
   <canvas id="map" tabindex="0" role="img"
     aria-label="Treasure map of nine open source vaults. Tap a vault node, or use the VAULTS button, to reveal its gems."></canvas>
-  <div id="hint"><b id="stats">43 gems · 9 vaults</b> · v1.2.1 · tap a vault</div>
+  <div id="hint"><b id="stats">43 gems · 9 vaults</b> · v1.2.2 · tap a vault</div>
   <div id="controls">
     <button class="ctl" id="zoom-out" aria-label="Zoom out">−</button>
     <button class="ctl" id="zoom-in" aria-label="Zoom in">+</button>
@@ -539,7 +539,7 @@ function loop(now){ draw(now); requestAnimationFrame(loop); }
 const esc = s => s.replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 function finePrint(){
-  return `<p class="fine">NEX•US Treasure Cartographer v1.2.1 · DoubleA · AntManThePro<br>
+  return `<p class="fine">NEX•US Treasure Cartographer v1.2.2 · DoubleA · AntManThePro<br>
   psst — tap the sigil five times. the ant knows where the treasure is buried. 🐜</p>`;
 }
 function renderVaultList(){
@@ -725,7 +725,7 @@ $("sheet-close").addEventListener("click", closeSheet);
 $("export-btn").addEventListener("click", () => {
   const data = {
     meta:{ title:"NEX•US Open Source Treasure Map",
-           operator:"DoubleA @ AntManThePro", version:"1.2.1",
+           operator:"DoubleA @ AntManThePro", version:"1.2.2",
            generated:new Date().toISOString() },
     treasures:TREASURES
   };
@@ -768,7 +768,7 @@ requestAnimationFrame(loop);
 
 /* small test surface for the independent checker */
 window.__treasure = {
-  version:"1.2.1", treasures:TREASURES, fitView, selectCategory,
+  version:"1.2.2", treasures:TREASURES, fitView, selectCategory,
   nodeScreenPositions:() => Object.fromEntries(Object.keys(TREASURES).map(n => {
     const w = nodeWorld(n); return [n, worldToScreen(w.x, w.y)];
   })),
@@ -780,11 +780,11 @@ window.__treasure = {
 <script>
 /* locked gate — passphrase checked by hash, device remembered */
 (function(){
-  var HASH="cde2a98e8895c4e2b10b20d9b99c891416622d89093220454d55a226604b2a92", KEY="nexus-treasure-unlocked-v1";
+  var HASH="9ec3a039d4b74074328c975934d60a69a4b42a6bcacc707a9cb4038e3ebc0ea0", KEY="nexus-treasure-unlocked-v1";
   var gate=document.getElementById("gate"), card=document.getElementById("gate-card"),
       form=document.getElementById("gate-form"), pass=document.getElementById("gate-pass"),
       err=document.getElementById("gate-err"), lockBtn=document.getElementById("lock-btn");
-  function norm(v){return v.toLowerCase().replace(/['\u2019]/g,"").replace(/\s+/g," ").trim();}
+  function norm(v){return v.toLowerCase().replace(/['\u2019]/g,"").replace(/\s+/g,"");}
   function open(){gate.classList.add("hidden");pass.blur();
     /* Safari leaves the page scrolled/zoomed after the keyboard — snap back and refit */
     setTimeout(function(){window.scrollTo(0,0);
