@@ -224,7 +224,7 @@ main{position:relative;flex:1;min-height:0}
 <main id="stage">
   <canvas id="map" tabindex="0" role="img"
     aria-label="Treasure map of nine open source vaults. Tap a vault node, or use the VAULTS button, to reveal its gems."></canvas>
-  <div id="hint"><b id="stats">43 gems · 9 vaults</b> · v1.2 · tap a vault</div>
+  <div id="hint"><b id="stats">43 gems · 9 vaults</b> · v1.2.1 · tap a vault</div>
   <div id="controls">
     <button class="ctl" id="zoom-out" aria-label="Zoom out">−</button>
     <button class="ctl" id="zoom-in" aria-label="Zoom in">+</button>
@@ -539,7 +539,7 @@ function loop(now){ draw(now); requestAnimationFrame(loop); }
 const esc = s => s.replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 function finePrint(){
-  return `<p class="fine">NEX•US Treasure Cartographer v1.2 · DoubleA · AntManThePro<br>
+  return `<p class="fine">NEX•US Treasure Cartographer v1.2.1 · DoubleA · AntManThePro<br>
   psst — tap the sigil five times. the ant knows where the treasure is buried. 🐜</p>`;
 }
 function renderVaultList(){
@@ -725,7 +725,7 @@ $("sheet-close").addEventListener("click", closeSheet);
 $("export-btn").addEventListener("click", () => {
   const data = {
     meta:{ title:"NEX•US Open Source Treasure Map",
-           operator:"DoubleA @ AntManThePro", version:"1.2.0",
+           operator:"DoubleA @ AntManThePro", version:"1.2.1",
            generated:new Date().toISOString() },
     treasures:TREASURES
   };
@@ -768,7 +768,7 @@ requestAnimationFrame(loop);
 
 /* small test surface for the independent checker */
 window.__treasure = {
-  version:"1.2.0", treasures:TREASURES, fitView, selectCategory,
+  version:"1.2.1", treasures:TREASURES, fitView, selectCategory,
   nodeScreenPositions:() => Object.fromEntries(Object.keys(TREASURES).map(n => {
     const w = nodeWorld(n); return [n, worldToScreen(w.x, w.y)];
   })),
@@ -785,7 +785,12 @@ window.__treasure = {
       form=document.getElementById("gate-form"), pass=document.getElementById("gate-pass"),
       err=document.getElementById("gate-err"), lockBtn=document.getElementById("lock-btn");
   function norm(v){return v.toLowerCase().replace(/['\u2019]/g,"").replace(/\s+/g," ").trim();}
-  function open(){gate.classList.add("hidden");}
+  function open(){gate.classList.add("hidden");pass.blur();
+    /* Safari leaves the page scrolled/zoomed after the keyboard — snap back and refit */
+    setTimeout(function(){window.scrollTo(0,0);
+      if(window.__treasure&&window.__treasure.fitView)window.__treasure.fitView();},80);
+    setTimeout(function(){window.scrollTo(0,0);
+      if(window.__treasure&&window.__treasure.fitView)window.__treasure.fitView();},420);}
   function shut(){gate.classList.remove("hidden");err.textContent="";pass.value="";setTimeout(function(){pass.focus();},60);}
   try{ if(localStorage.getItem(KEY)===HASH) open(); else shut(); }catch(e){ shut(); }
   form.addEventListener("submit",function(ev){
