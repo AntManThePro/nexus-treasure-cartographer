@@ -9,18 +9,20 @@ Interactive neon vault of hidden gems in open source — 9 vaults, 43 gems, one 
 
 **https://antmanthepro.github.io/nexus-treasure-cartographer/**
 
-Open it on your phone or desktop. No install, no build step, no sign-in.
+Open it on your phone or desktop. No install, no build step. It opens on a locked gate — speak the crew treasure phrase to unlock the vault 🪙✨. Your device is remembered after that; tap **LOCK** in the header to shut it again.
 
 ## How to use it
 
-1. **Tap a vault node** on the map (Security, Development, Cryptography…) and its gems slide up in the vault sheet. Tap a gem to open it.
-2. **Hunt with search** — type `OWASP`, `CyberChef`, or `RFC` and tap a result to jump straight to that gem, highlighted in its vault.
-3. **Move the chart** — drag to pan, pinch (or scroll / use + −) to zoom, and tap **FIT** to see the whole map again.
-4. **VAULTS** opens the full vault list if you'd rather pick from a menu than tap the map.
-5. **EXPORT** downloads the whole treasure map as JSON (`nexus-treasure-map.json`).
+1. **Unlock the vault** with the crew treasure phrase (remembered on your device after the first time).
+2. **Tap a vault node** on the map (Security, Development, Cryptography…) and its gems slide up in the vault sheet. Tap a gem to open it.
+3. **Hunt with search** — type `OWASP`, `CyberChef`, or `RFC` and tap a result to jump straight to that gem, highlighted in its vault.
+4. **Move the chart** — drag to pan, pinch (or scroll / use + −) to zoom, and tap **FIT** to see the whole map again.
+5. **VAULTS** opens the full vault list if you'd rather pick from a menu than tap the map.
+6. **EXPORT** downloads the whole treasure map as JSON (`nexus-treasure-map.json`).
 
 ## Features
 
+- Locked gate with crew treasure phrase, remembered device, one-tap LOCK
 - Phone-first canvas chart: the whole map fits your screen on load, in portrait or landscape
 - Tap, drag, pinch, scroll, and keyboard (+ / − / 0) controls
 - Live search with tappable results that jump to the gem
